@@ -1,0 +1,17 @@
+{
+  "name": "英語星空 · 國中五冊圖鑑與課文點讀",
+  "short_name": "英語星空",
+  "description": "課本的單字，一個一個點亮 — 國一至國三 2,284 單字插畫、課文逐句點讀、108 文法考點與 276 篇會考閱讀",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1122",
+  "theme_color": "#0b1122",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

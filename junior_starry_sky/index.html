@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1122">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="英語星空">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <title>英語星空 · 國中五冊單字插畫、課文逐句點讀、文法考點與會考閱讀</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/junior.css?v=1">
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- ==================== Top Bar with Semester Switcher ==================== -->
+    <header class="topbar">
+      <button class="brand-book-btn" id="btnBookPicker" title="切換國中學期冊別">
+        <img src="brand/mark.svg" alt="英語星空">
+        <span>英語星空</span>
+        <span class="book-tag-pill" id="topBookName">國一上</span>
+        <span style="font-size:11.5px;color:var(--ink-3);font-family:var(--mono);" id="topBookProg">0/285</span>
+        <span style="font-size:11px;color:var(--ink-3);">▾</span>
+      </button>
+
+      <div class="top-icons">
+        <button class="icon-btn" id="btnJSearchTop" title="跨五冊查單字">🔍</button>
+        <button class="icon-btn" id="btnJTheme" title="日夜主題">☀️</button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: 🌟 今日 ==================== -->
+    <section id="jtab-today" class="j-view active">
+      <div class="greet-bar" style="gap:8px;">
+        <div style="min-width:0;">
+          <div style="font-size:12.5px;color:var(--ink-3);" id="jDateTxt">12月29日</div>
+          <h1 style="font-size:21px;font-weight:800;margin-top:1px;white-space:nowrap;">課本的詞，一個一個點亮</h1>
+        </div>
+        <span class="book-tag-pill" style="padding:5px 10px;font-size:12px;white-space:nowrap;flex-shrink:0;" id="jStreakBadge">🔥 連續 1 天</span>
+      </div>
+
+      <!-- Night-Sky Book Hero Card -->
+      <div class="hero-card">
+        <canvas id="jHeroStars"></canvas>
+        <div class="hero-inner">
+          <div class="hero-book-row">
+            <div>
+              <div style="font-size:15px;font-weight:800;color:#f5c663;" id="jHeroBookTitle">國一上（七上）</div>
+              <div style="font-size:12px;color:rgba(246,240,228,0.75);margin-top:2px;" id="jHeroBookProg">已點亮 0 / 285 顆課本單字星</div>
+            </div>
+            <img src="brand/book-7a.webp" alt="課本封面" class="hero-book-cover" id="jHeroCover">
+          </div>
+
+          <div style="font-size:12.5px;color:rgba(246,240,228,0.72);font-weight:600;">今日十分鐘計畫</div>
+          <div style="display:flex;align-items:baseline;gap:12px;margin-top:2px;">
+            <div class="hero-big-num">新詞 <span id="jHeroNewNum">15</span></div>
+            <div style="font-size:14.5px;font-weight:600;color:#9cc4f6;" id="jHeroDueTxt">· 複習已清零</div>
+          </div>
+          <div style="font-size:12.5px;color:rgba(246,240,228,0.76);margin-top:4px;" id="jHeroEst">每天約 10 分鐘 · 5 詞一組「看圖聽原聲 → 趣味回想」</div>
+
+          <div class="thumb-strip" id="jHeroThumbs"></div>
+
+          <button class="cta-pill" id="btnJStartLearn">開始今日點亮 →</button>
+        </div>
+      </div>
+
+      <!-- Quick Semester & Daily Goal Row -->
+      <div class="quick-2col">
+        <button class="q-pill" id="btnQuickSwitchBook">📘 課本：<strong>國一上</strong> · 換冊</button>
+        <button class="q-pill" id="btnQuickQuota">📅 每日 <strong>15 詞</strong> ▾</button>
+      </div>
+
+      <!-- Quick Shortcut to Lesson Tap-to-Read & Grammar -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+        <button class="j-card" id="btnGoLessonsQuick" style="margin:0;text-align:left;">
+          <div style="font-size:20px;">🗣</div>
+          <div style="font-weight:800;font-size:14.5px;margin-top:4px;">課文逐句點讀</div>
+          <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px;">點一句讀一句 · 雙語跟讀</div>
+        </button>
+        <button class="j-card" id="btnGoGrammarQuick" style="margin:0;text-align:left;">
+          <div style="font-size:20px;">📐</div>
+          <div style="font-weight:800;font-size:14.5px;margin-top:4px;">文法與句型考點</div>
+          <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px;">講解＋單選／填空／重組</div>
+        </button>
+      </div>
+
+      <!-- Fun English Trivia Card -->
+      <div class="j-card">
+        <div class="j-card-head">
+          <span style="color:var(--gold);">💡 國中英語冷知識卡</span>
+          <button class="pill-btn" id="btnNextFact" style="padding:2px 9px;font-size:11.5px;">換一張 ↻</button>
+        </div>
+        <div style="font-weight:800;font-size:15.5px;" id="jFactTitle">Monday 的來歷</div>
+        <div style="font-size:13px;color:var(--ink-2);margin-top:4px;" id="jFactText"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 🖼 圖鑑 & 星座星圖 ==================== -->
+    <section id="jtab-atlas" class="j-view">
+      <div style="position:relative;">
+        <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none;">🔍</span>
+        <input type="search" id="jAtlasSearchInp" class="search-box" placeholder="跨五冊搜尋 2,284 個國中單字或中文意思…">
+      </div>
+
+      <div class="h-pills" id="jAtlasUnits" style="margin-top:8px;"></div>
+      <div class="h-pills" id="jAtlasCats"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;">
+        <span id="jAtlasCount" style="font-size:12px;color:var(--ink-3);"></span>
+        <div style="display:flex;gap:5px;">
+          <button class="pill-btn active" data-av="grid" style="padding:4px 10px;font-size:12px;">插畫</button>
+          <button class="pill-btn" data-av="list" style="padding:4px 10px;font-size:12px;">詞表</button>
+          <button class="pill-btn" data-av="galaxy" style="padding:4px 10px;font-size:12px;">🌌 星圖</button>
+        </div>
+      </div>
+
+      <div id="jAtlasBody"></div>
+      <button id="btnJAtlasMore" class="pill-btn" style="width:100%;height:44px;margin-top:14px;display:none;">載入更多單字</button>
+    </section>
+
+    <!-- ==================== TAB 3: 🎧 課本 (點讀 + 108 文法考點) ==================== -->
+    <section id="jtab-lessons" class="j-view">
+      <div class="submode-switch">
+        <button class="submode-btn active" data-bsub="lessons">🗣 課文逐句點讀</button>
+        <button class="submode-btn" data-bsub="points">📐 文法與句型考點</button>
+      </div>
+      <div id="jBookContent"></div>
+    </section>
+
+    <!-- ==================== TAB 4: 🏆 挑戰 (276 篇會考閱讀館) ==================== -->
+    <section id="jtab-reading" class="j-view">
+      <div style="margin-bottom:8px;">
+        <h2 style="font-size:19px;font-weight:800;">會考實戰閱讀挑戰館（276 篇）</h2>
+        <p style="font-size:12px;color:var(--ink-3);margin-top:2px;">系統依妳已點亮的單字量，自動標出每篇的閱讀難度並附詳解。</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+        <button class="pill-btn active" data-rfilt="ALL" style="padding:6px 4px;font-size:12px;text-align:center;">全部 276</button>
+        <button class="pill-btn" data-rfilt="ok" style="padding:6px 4px;font-size:12px;text-align:center;">🟢 能讀</button>
+        <button class="pill-btn" data-rfilt="stretch" style="padding:6px 4px;font-size:12px;text-align:center;">🟡 挑戰</button>
+        <button class="pill-btn" data-rfilt="hard" style="padding:6px 4px;font-size:12px;text-align:center;">🔴 衝刺</button>
+      </div>
+      <div id="jReadingBody"></div>
+    </section>
+
+    <!-- ==================== TAB 5: 👤 我的 ==================== -->
+    <section id="jtab-me" class="j-view">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;">
+        <div class="j-card" style="margin:0;text-align:center;padding:12px 8px;">
+          <div style="font-family:var(--serif);font-size:22px;font-weight:700;color:var(--gold);" id="jMeLearned">0</div>
+          <div style="font-size:11.5px;color:var(--ink-3);">已點亮單字</div>
+        </div>
+        <div class="j-card" style="margin:0;text-align:center;padding:12px 8px;">
+          <div style="font-family:var(--serif);font-size:22px;font-weight:700;color:var(--mint);" id="jMeGrammar">0</div>
+          <div style="font-size:11.5px;color:var(--ink-3);">文法答對題</div>
+        </div>
+        <div class="j-card" style="margin:0;text-align:center;padding:12px 8px;">
+          <div style="font-family:var(--serif);font-size:22px;font-weight:700;color:var(--sky);" id="jMeReading">0</div>
+          <div style="font-size:11.5px;color:var(--ink-3);">完成閱讀篇</div>
+        </div>
+      </div>
+
+      <div class="j-card">
+        <div class="j-card-head"><span>📚 國中五冊（國一上～國三全）掌握度</span><span>共 2,284 詞</span></div>
+        <div id="jMeBooksProg"></div>
+      </div>
+
+      <div class="j-card">
+        <div class="j-card-head"><span>📅 每日新詞數量設定</span><span>舊詞由 FSRS 自動排程複習</span></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;">
+          <button class="pill-btn" data-jq="10" style="padding:9px 0;">10 詞/天</button>
+          <button class="pill-btn active" data-jq="15" style="padding:9px 0;">15 詞/天</button>
+          <button class="pill-btn" data-jq="20" style="padding:9px 0;">20 詞/天</button>
+          <button class="pill-btn" data-jq="25" style="padding:9px 0;">25 詞/天</button>
+        </div>
+      </div>
+
+      <div class="j-card">
+        <div class="j-card-head"><span>🏅 學習成就徽章牆</span></div>
+        <div class="badge-wall" id="jBadgeWall"></div>
+      </div>
+
+      <div class="j-card">
+        <div class="j-card-head"><span>💾 本機備份與進階高中版切換</span></div>
+        <div style="display:flex;gap:8px;">
+          <button class="pill-btn" id="btnJExport" style="flex:1;height:40px;">💾 匯出進度備份</button>
+          <label class="pill-btn" style="flex:1;height:40px;display:grid;place-items:center;cursor:pointer;">
+            📂 還原進度
+            <input type="file" id="inpJImport" accept=".json" style="display:none;">
+          </label>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--ink-3);line-height:1.55;">
+          🚀 國中基礎打穩後想往上挑戰？<a href="../ielts_word_atlas/" style="color:var(--gold);margin-left:4px;">前往《詞光 · 高中 B1/B2 與雅思 7,298 詞圖鑑》↗</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== Fixed Bottom 5-Tab Navigation ==================== -->
+  <nav class="bottom-nav" aria-label="底部主選單">
+    <button class="b-nav-item active" data-jtab="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>今日</span>
+    </button>
+    <button class="b-nav-item" data-jtab="atlas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>圖鑑</span>
+    </button>
+    <button class="b-nav-item" data-jtab="lessons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>課本</span>
+    </button>
+    <button class="b-nav-item" data-jtab="reading">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <span>挑戰</span>
+    </button>
+    <button class="b-nav-item" data-jtab="me">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <!-- ==================== Full-Screen Study Session Overlay ==================== -->
+  <div id="jStudyOverlay" class="overlay-full" role="dialog" aria-modal="true">
+    <div class="overlay-inner">
+      <header class="ov-header">
+        <button class="icon-btn" id="btnJOvClose" title="暫停返回">✕</button>
+        <div class="ov-prog"><div class="ov-prog-fill" id="jOvProgFill" style="width:4%"></div></div>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--ink-2);" id="jOvStepTxt">1/30</span>
+        <button class="icon-btn" id="btnJOvStar" title="收藏">☆</button>
+      </header>
+      <div class="ov-scroll" id="jOvScroll"></div>
+      <footer class="ov-footer" id="jOvFooter"></footer>
+    </div>
+  </div>
+
+  <!-- ==================== Bottom Sheet (Book Picker & Word Card) ==================== -->
+  <div id="jSheetMask" class="sheet-mask">
+    <div class="sheet-panel">
+      <div class="sheet-bar"></div>
+      <div id="jSheetBody"></div>
+    </div>
+  </div>
+
+  <div id="jToast" class="j-toast"></div>
+
+  <script src="atlas/all-indices-tw.js"></script>
+  <script src="data/facts-tw.js"></script>
+  <script src="js/junior_fsrs_audio.js?v=1"></script>
+  <script src="js/junior_app.js?v=1"></script>
+</body>
+</html>
