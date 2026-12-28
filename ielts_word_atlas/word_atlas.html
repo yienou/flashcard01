@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>詞光 · Word Atlas Studio — 7,298 雅思圖鑑與全方位英語學習工作坊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <!-- ==================== Top Navigation Header ==================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="WordAtlasApp.switchView('today')">
+        <div class="brand-mark">詞</div>
+        <div class="brand-text">
+          <span class="brand-title">詞光 · Word Atlas Studio</span>
+          <span class="brand-sub">7,298 雅思詞條 · 14,596 雙語例句 · 原創插畫</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主導覽選單">
+        <button class="nav-tab active" data-view="today">🌅 今日詞光 <span class="nav-badge" id="navDueBadge">20</span></button>
+        <button class="nav-tab" data-view="atlas">📖 單字圖鑑</button>
+        <button class="nav-tab" data-view="practice">✍️ 實戰演練</button>
+        <button class="nav-tab" data-view="reading">📰 語境閱讀坊</button>
+        <button class="nav-tab" data-view="galaxy">🌌 詞光星圖</button>
+        <button class="nav-tab" data-view="profile">📊 進度與詞庫</button>
+      </nav>
+
+      <div class="top-actions">
+        <select id="accentSelect" class="accent-select" title="發音口音切換">
+          <option value="uk">🇬🇧 英音 UK</option>
+          <option value="us">🇺🇸 美音 US</option>
+        </select>
+        <select id="langSelect" class="accent-select" title="釋義語言切換">
+          <option value="tw">繁體中文</option>
+          <option value="sc">简体中文</option>
+          <option value="en">EN Immersion</option>
+        </select>
+        <button id="btnThemeToggle" class="pill-ctrl">🌙 星空夜間</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== Main Content Views ==================== -->
+  <main class="main-wrap">
+
+    <!-- 1. TODAY & FSRS FLASHCARD STUDIO -->
+    <section id="view-today" class="view-panel active">
+      <div class="today-grid">
+        <!-- Left Dashboard -->
+        <aside class="surface-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-family:var(--serif);font-size:20px;">今日學習計畫</h3>
+            <span class="topic-tag" id="statStreakDays">1 天</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-3);margin-top:4px;">FSRS 間隔重複排程 · 看圖建立直覺語感</p>
+
+          <div style="margin-top:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
+              <span>今日完成度</span>
+              <span id="statTodayDone">0 / 20</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="todayGoalBar" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="stat-tiles">
+            <div class="stat-tile">
+              <div class="num" id="statDueCount">0</div>
+              <div class="lbl">待複習詞卡</div>
+            </div>
+            <div class="stat-tile">
+              <div class="num" id="statLearnedTotal">0</div>
+              <div class="lbl">已點亮詞彙</div>
+            </div>
+            <div class="stat-tile">
+              <div class="num" id="statMasteredTotal">0</div>
+              <div class="lbl">長期精通 (S≥7d)</div>
+            </div>
+            <div class="stat-tile">
+              <div class="num" id="statStarredTotal">0</div>
+              <div class="lbl">收藏／錯題本</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);">
+            <label style="font-size:12.5px;font-weight:600;color:var(--ink-2);">
+              學習路線篩選
+              <select id="studyTrackSelect" class="search-input" style="margin-top:4px;padding:7px 10px;font-size:13px;">
+                <option value="all">全路線循序點亮 (CEFR A1 → C2)</option>
+                <option value="ielts_core">🎯 雅思高分核心衝刺 (B2 / C1 / C2)</option>
+              </select>
+            </label>
+
+            <label style="font-size:12.5px;font-weight:600;color:var(--ink-2);">
+              每日目標詞數
+              <select id="dailyGoalSelect" class="search-input" style="margin-top:4px;padding:7px 10px;font-size:13px;">
+                <option value="10">每日 10 詞（輕鬆養成）</option>
+                <option value="20" selected>每日 20 詞（標準步調）</option>
+                <option value="35">每日 35 詞（進階強化）</option>
+                <option value="50">每日 50 詞（考前衝刺）</option>
+              </select>
+            </label>
+
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-top:2px;">
+              <input type="checkbox" id="recallFirstToggle">
+              <span>啟用「主動回想遮罩」（先看圖義再翻答案）</span>
+            </label>
+
+            <button class="btn btn-secondary" id="btnShuffleNewDeck" style="width:100%;margin-top:4px;">🔄 重新編排本輪佇列</button>
+          </div>
+
+          <div style="margin-top:14px;font-size:11.5px;color:var(--ink-3);line-height:1.5;">
+            ⌨️ 鍵盤快捷鍵：<code>Space</code> 翻開詞卡 · <code>1–4</code> FSRS 評分 · <code>V</code> 朗讀發音
+          </div>
+        </aside>
+
+        <!-- Right Interactive Flashcard Stage -->
+        <div class="study-stage">
+          <div class="study-topbar">
+            <span id="deckProgressLabel" style="font-size:13px;font-weight:700;color:var(--ink-2);">載入詞卡中…</span>
+            <div style="display:flex;gap:8px;">
+              <button class="pill-ctrl" id="btnStarCurrent">☆ 收藏詞卡</button>
+            </div>
+          </div>
+
+          <div id="flashcardContainer" class="flashcard-body">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div id="fsrsActionRow" class="fsrs-bar">
+            <button class="fsrs-btn again" id="btnFsrs1">
+              <span class="rate-name">1 · 忘記 Again</span>
+              <span class="rate-ivl" id="fsrsIvl1">10 分鐘</span>
+            </button>
+            <button class="fsrs-btn hard" id="btnFsrs2">
+              <span class="rate-name">2 · 困難 Hard</span>
+              <span class="rate-ivl" id="fsrsIvl2">12 小時</span>
+            </button>
+            <button class="fsrs-btn good" id="btnFsrs3">
+              <span class="rate-name">3 · 記得 Good</span>
+              <span class="rate-ivl" id="fsrsIvl3">3 天</span>
+            </button>
+            <button class="fsrs-btn easy" id="btnFsrs4">
+              <span class="rate-name">4 · 輕鬆 Easy</span>
+              <span class="rate-ivl" id="fsrsIvl4">15 天</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 7,298 ILLUSTRATED WORD ATLAS BROWSER -->
+    <section id="view-atlas" class="view-panel">
+      <div class="filter-toolbar">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="search" id="atlasSearchInput" class="search-input" placeholder="即時檢索 7,298 詞：輸入英文單字（如 principle, overtake）或中文釋義（如 圖書館、超越、原則）…">
+          </div>
+          <button class="btn btn-secondary" id="btnAtlasRandom">🎲 隨機漫遊 24 詞</button>
+          <button class="btn btn-ghost" id="btnAtlasLayout">📋 切換精簡表格</button>
+        </div>
+
+        <div class="filter-pills" id="atlasCefrPills"></div>
+        <div class="filter-pills" id="atlasTopicPills"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:4px;border-top:1px solid var(--line);">
+          <div class="filter-pills">
+            <span class="filter-label">學習狀態：</span>
+            <button class="f-pill active" data-status-filter="all">全部狀態</button>
+            <button class="f-pill" data-status-filter="starred">⭐ 收藏／錯題本</button>
+            <button class="f-pill" data-status-filter="learning">🌱 學習中</button>
+            <button class="f-pill" data-status-filter="mastered">✨ 已掌握</button>
+            <button class="f-pill" data-status-filter="new">○ 尚未學習</button>
+          </div>
+          <span id="atlasMatchCount" style="font-size:13px;font-weight:700;color:var(--terra);">符合條件共 7,298 詞</span>
+        </div>
+      </div>
+
+      <div id="atlasResultsWrap"></div>
+
+      <div style="text-align:center;margin-top:26px;">
+        <button class="btn btn-secondary" id="btnAtlasLoadMore" style="padding:11px 28px;">載入更多詞卡</button>
+      </div>
+    </section>
+
+    <!-- 3. 4-IN-1 ACTIVE RECALL PRACTICE ARENA -->
+    <section id="view-practice" class="view-panel">
+      <div class="quiz-arena">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h2 style="font-family:var(--serif);font-size:26px;">主動回想實戰演練場</h2>
+            <p style="font-size:13.5px;color:var(--ink-2);">由 7,298 幅插畫與 14,596 句日常／雅思學術例句動態出題，答錯自動納入 FSRS 錯題排程</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <select id="practiceCefrSelect" class="accent-select" style="padding:7px 12px;">
+              <option value="ALL">出題範圍：全部 CEFR (A1–C2)</option>
+              <option value="A1">CEFR A1 基礎</option>
+              <option value="A2">CEFR A2 初級</option>
+              <option value="B1">CEFR B1 中級</option>
+              <option value="B2">CEFR B2 中高級（雅思高頻）</option>
+              <option value="C1">CEFR C1 進階學術（雅思 7.5+）</option>
+              <option value="C2">CEFR C2 精通詞彙</option>
+            </select>
+            <span class="pill-ctrl">🏆 得分 <strong id="pracScoreVal">0</strong> · 🔥 連勝 <strong id="pracStreakVal">0</strong> · 已答 <strong id="pracTotalVal">0</strong></span>
+          </div>
+        </div>
+
+        <div class="practice-modes">
+          <button class="pmode-card active" data-pmode="visual">
+            <div class="pmode-title">🖼 看圖看義選詞</div>
+            <div class="pmode-desc">觀察插畫與中英釋義，從同級干擾項選出正確單字（快捷鍵 1–4）</div>
+          </button>
+          <button class="pmode-card" data-pmode="cloze">
+            <div class="pmode-title">📝 雅思語境克漏字</div>
+            <div class="pmode-desc">以真實雅思長句挖空測驗搭配與語境判斷力</div>
+          </button>
+          <button class="pmode-card" data-pmode="dictation">
+            <div class="pmode-title">🎧 聽音辨詞拼寫</div>
+            <div class="pmode-desc">聽英美發音與看圖拼出完整單字，強化聽力與寫作拼字精準度</div>
+          </button>
+          <button class="pmode-card" data-pmode="blitz">
+            <div class="pmode-title">⚡ 60 秒詞光連擊賽</div>
+            <div class="pmode-desc">限時一分鐘極速刷詞挑戰連擊倍率，刷新最高分紀錄</div>
+          </button>
+        </div>
+
+        <div id="practiceStageBox" class="surface-card"></div>
+      </div>
+    </section>
+
+    <!-- 4. IELTS ACADEMIC READING & LEXICAL ANALYZER -->
+    <section id="view-reading" class="view-panel">
+      <div class="surface-card" style="margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2 style="font-family:var(--serif);font-size:24px;">雅思學術語境閱讀與詞彙高亮分析坊</h2>
+            <p style="font-size:13px;color:var(--ink-2);">自動掃描文章中的 7,298 詞光詞彙（支援詞形還原），點擊文中標色單字即可在右側即時開啟插畫詞卡與發音</p>
+          </div>
+          <select id="passageSelect" class="search-input" style="max-width:440px;padding:9px 13px;"></select>
+        </div>
+
+        <div id="customPassageBox" style="display:none;margin-top:14px;">
+          <textarea id="customPassageTextarea" class="search-input" rows="4" style="padding:12px;font-size:14px;" placeholder="請貼上任何英文文章、雅思閱讀段落、英文寫作草稿或學術論文 Abstract…"></textarea>
+          <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" id="btnAnalyzeCustomText">🔍 立即剖析詞彙等級與標註插畫詞卡</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reading-layout">
+        <article class="surface-card">
+          <div id="readingStatsBar" style="font-size:13px;color:var(--ink-2);padding-bottom:12px;border-bottom:1px solid var(--line);"></div>
+          <h3 id="readingTitleEn" style="font-family:var(--serif);font-size:26px;margin-top:14px;"></h3>
+          <div id="readingTitleZh" style="font-size:14px;color:var(--ink-3);margin-top:2px;"></div>
+          <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;">
+            <span>底線標記圖例：</span>
+            <span class="lex-token lvl-B1">B1 中級</span>
+            <span class="lex-token lvl-B2">B2 雅思核心</span>
+            <span class="lex-token lvl-C1">C1 進階學術</span>
+            <span class="lex-token lvl-C2">C2 精通詞彙</span>
+          </div>
+          <div id="readingAnnotatedBody" class="passage-text"></div>
+        </article>
+
+        <aside class="surface-card" style="position:sticky;top:86px;">
+          <div style="font-size:12px;font-weight:700;color:var(--terra);letter-spacing:0.04em;margin-bottom:8px;">✦ 即時插畫詞卡檢視器</div>
+          <div id="readingSidecarCard">
+            <p style="color:var(--ink-3);font-size:13.5px;">點擊左側文章內任何英文單字，即可在此檢視原創插畫、英美發音與雅思例句。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5. 3D SPIRAL GALAXY STAR MAP -->
+    <section id="view-galaxy" class="view-panel">
+      <div class="galaxy-shell">
+        <canvas id="galaxyCanvas"></canvas>
+
+        <div class="galaxy-hud-top">
+          <div class="galaxy-hud-box">
+            <div style="font-family:var(--serif);font-size:20px;font-weight:700;">詞光星圖 · 7,298 顆詞彙之星</div>
+            <div id="galaxyLitStat" style="font-size:12.5px;color:#ffd98e;margin-top:2px;">已點亮 0 / 7,298 顆星</div>
+            <div style="font-size:11.5px;color:#b8b5ad;margin-top:4px;">19 條旋臂對應 19 大雅思話題 · 核心 A1 向外延伸至星系邊緣 C2 · 拖曳旋轉／滾輪縮放／點擊星星開啟詞卡</div>
+          </div>
+          <div class="galaxy-hud-box" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="g-topic-btn active" id="btnGalaxyDemoLit">✨ 預覽點亮星系</button>
+            <button class="g-topic-btn" id="btnGalaxyAutoRot">⏸ 暫停旋轉</button>
+            <button class="g-topic-btn" id="btnGalaxyReset">🎯 重置視角</button>
+          </div>
+        </div>
+
+        <div id="galaxyTooltip" class="galaxy-tooltip"></div>
+        <div id="galaxyTopicsBar" class="galaxy-topics-bar"></div>
+      </div>
+    </section>
+
+    <!-- 6. PROFILE, PLACEMENT TEST & OPEN DATASET HUB -->
+    <section id="view-profile" class="view-panel">
+      <div class="profile-grid">
+        <!-- Adaptive Placement Test -->
+        <div class="surface-card">
+          <h3 style="font-family:var(--serif);font-size:21px;">🎯 2 分鐘雅思詞彙量與 CEFR 等級快測</h3>
+          <p style="font-size:13.5px;color:var(--ink-2);margin-top:6px;">從 A1 到 C2 分層抽樣 18 道詞義題，快速估算您在 7,298 詞庫中的掌握量並推薦起點。</p>
+          <div id="placementSummaryText" style="margin-top:10px;font-size:13.5px;color:var(--terra);">尚未進行詞彙量快測</div>
+          <button class="btn btn-primary" id="btnStartPlacement" style="margin-top:12px;">🚀 開始 18 題分層快測</button>
+          <div id="placementQuizArea"></div>
+        </div>
+
+        <!-- Backup, Anki Export & Local Dataset Downloads -->
+        <div class="surface-card">
+          <h3 style="font-family:var(--serif);font-size:21px;">💾 本地優先備份、Anki 匯出與開放詞庫下載</h3>
+          <p style="font-size:13.5px;color:var(--ink-2);margin-top:6px;">所有學習紀錄皆儲存於本機瀏覽器，免註冊零追蹤，並支援匯出至 Anki 或下載完整繁體化資料集。</p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+            <button class="btn btn-primary" id="btnExportAnki">🃏 匯出收藏／學習詞卡至 Anki (.tsv)</button>
+            <button class="btn btn-secondary" id="btnExportProgress">💾 匯出學習進度 (.json)</button>
+            <label class="btn btn-ghost" style="cursor:pointer;">
+              📂 還原進度備份
+              <input type="file" id="inputImportProgress" accept=".json" style="display:none;">
+            </label>
+          </div>
+
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">📦 本機已下載之完整詞庫與插畫資產：</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a class="pill-ctrl" href="data/word-atlas-tw.json" download style="text-decoration:none;">⬇ 繁體中文詞庫 JSON (7,298 詞)</a>
+              <a class="pill-ctrl" href="data/word-atlas-tw.csv" download style="text-decoration:none;">⬇ 繁體中文表格 CSV (Excel 相容)</a>
+              <a class="pill-ctrl" href="data/word-atlas.json" download style="text-decoration:none;">⬇ 原始簡體 JSON</a>
+              <a class="pill-ctrl" href="data/word-atlas.csv" download style="text-decoration:none;">⬇ 原始簡體 CSV</a>
+            </div>
+            <p style="font-size:12px;color:var(--ink-3);margin-top:12px;">
+              插畫目錄：<code>atlas/img/*.webp</code>（7,298 張 512px 原圖）與 <code>atlas/thumb/*.webp</code>（7,298 張 256px 縮圖）。<br>
+              資料授權：<a href="CONTENT_LICENSE.md" target="_blank" style="color:var(--terra);">CC BY 4.0</a>，署名 <strong>Word Atlas contributors（詞光）</strong>。
+            </p>
+          </div>
+        </div>
+
+        <!-- CEFR Mastery Pyramid -->
+        <div class="surface-card">
+          <h3 style="font-family:var(--serif);font-size:20px;margin-bottom:14px;">📈 CEFR A1–C2 難度掌握分佈</h3>
+          <div id="cefrProgressBars"></div>
+        </div>
+
+        <!-- 19 IELTS Topics Progress -->
+        <div class="surface-card">
+          <h3 style="font-family:var(--serif);font-size:20px;margin-bottom:14px;">🧭 19 大雅思話題點亮進度</h3>
+          <div id="topicProgressBars" style="max-height:320px;overflow-y:auto;padding-right:6px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== Word Detail Inspector Modal ==================== -->
+  <div id="wordModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button class="modal-close" id="btnCloseWordModal" title="關閉 (Esc)">✕</button>
+      <div id="wordModalContent"></div>
+    </div>
+  </div>
+
+  <div id="toastMsg" class="toast-msg"></div>
+
+  <!-- Scripts (Works directly via file:/// AND via http:// static hosting) -->
+  <script src="atlas/index-tw.js"></script>
+  <script src="js/fsrs.js"></script>
+  <script src="js/galaxy.js"></script>
+  <script src="js/reading_passages.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
