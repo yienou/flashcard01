@@ -69,6 +69,28 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
+  const RAW_GH_BASE = "https://raw.githubusercontent.com/yienou/flashcard01/main/ielts_word_atlas/atlas/";
+  const UPSTREAM_CDN_BASE = "https://0xlei.tech/words/atlas/";
+
+  // Global image fallback handler if GitHub Pages CDN cached a transient 404 during multi-batch deploy
+  window.__atlasImgFallback = function (imgEl, kind, encodedId) {
+    const step = parseInt(imgEl.getAttribute("data-fb") || "0", 10);
+    if (step === 0) {
+      imgEl.setAttribute("data-fb", "1");
+      imgEl.src = RAW_GH_BASE + kind + "/" + encodedId + ".webp";
+    } else if (step === 1) {
+      imgEl.setAttribute("data-fb", "2");
+      imgEl.src = UPSTREAM_CDN_BASE + kind + "/" + encodedId + ".webp";
+    }
+  };
+
+  function atlasImgTag(id, kind, altText, extraAttrs) {
+    const enc = encodeURIComponent(id);
+    return '<img src="atlas/' + kind + '/' + enc + '.webp" alt="' + esc(altText) + '" ' +
+      (extraAttrs || "") +
+      ' onerror="window.__atlasImgFallback&&window.__atlasImgFallback(this,\'' + kind + '\',\'' + enc.replace(/'/g, "\\'") + '\')">';
+  }
+
   function esc(str) {
     return String(str == null ? "" : str)
       .replace(/&/g, "&amp;")
@@ -388,7 +410,7 @@
       const maskedEx = entry.ex && entry.ex[0] ? blankTargetWord(entry.ex[0].en, entry.w) : "";
       stage.innerHTML =
         '<div class="illust-frame">' +
-          '<img src="atlas/img/' + encodeURIComponent(id) + '.webp" alt="' + esc(entry.w) + '">' +
+          atlasImgTag(id, "img", entry.w, "") +
         '</div>' +
         '<div>' +
           '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">' +
@@ -501,7 +523,7 @@
 
     return (
       '<div class="illust-frame">' +
-        '<img src="atlas/img/' + encodeURIComponent(id) + '.webp" alt="' + esc(entry.w) + '" loading="eager">' +
+        atlasImgTag(id, "img", entry.w, 'loading="eager"') +
       '</div>' +
       '<div>' +
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
@@ -794,7 +816,7 @@
         return (
           '<article class="word-card" data-open-idx="' + idx + '">' +
             '<div class="wc-thumb">' +
-              '<img src="atlas/thumb/' + encodeURIComponent(id) + '.webp" alt="' + esc(r[1]) + '" loading="lazy">' +
+              atlasImgTag(id, "thumb", r[1], 'loading="lazy"') +
               '<div class="wc-badges"><span class="cefr-badge cefr-' + cefr + '">' + cefr + '</span>' + badgeRight + '</div>' +
             '</div>' +
             '<div class="wc-body">' +
@@ -912,7 +934,7 @@
       const mask = w[0] + " " + w.slice(1).replace(/[a-zA-Z]/g, "_ ");
       arena.innerHTML =
         '<div style="display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center;">' +
-          '<div class="illust-frame"><img src="atlas/img/' + encodeURIComponent(entry.id) + '.webp" alt="hint"></div>' +
+          '<div class="illust-frame">' + atlasImgTag(entry.id, "img", "hint", "") + '</div>' +
           '<div>' +
             '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">' +
               '<span class="cefr-badge cefr-' + entry.cefr + '">' + entry.cefr + '</span>' +
@@ -980,7 +1002,7 @@
           '</div>'
         : '') +
       '<div style="display:grid;grid-template-columns:210px 1fr;gap:22px;align-items:center;">' +
-        '<div class="illust-frame"><img src="atlas/img/' + encodeURIComponent(entry.id) + '.webp" alt="quiz"></div>' +
+        '<div class="illust-frame">' + atlasImgTag(entry.id, "img", "quiz", "") + '</div>' +
         '<div>' +
           '<div style="margin-bottom:8px;"><span class="cefr-badge cefr-' + entry.cefr + '">' + entry.cefr + '</span></div>' +
           promptBody +
@@ -1230,7 +1252,7 @@
 
     box.innerHTML =
       '<div class="illust-frame" style="max-height:220px;margin-bottom:12px;">' +
-        '<img src="atlas/img/' + encodeURIComponent(entry.id) + '.webp" alt="' + esc(entry.w) + '">' +
+        atlasImgTag(entry.id, "img", entry.w, "") +
       '</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;">' +
         '<h3 style="font-family:var(--serif);font-size:26px;">' + esc(entry.w) + '</h3>' +

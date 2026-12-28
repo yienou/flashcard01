@@ -339,8 +339,9 @@
           const st = this.stars[picked];
           const cefr = this.cefrList[st.cefrIdx] || "B2";
           const topicName = (this.topics[st.topicIdx] && this.topics[st.topicIdx][1]) || "";
+          const encId = encodeURIComponent(st.id);
           this.tooltip.innerHTML =
-            '<img src="atlas/thumb/' + encodeURIComponent(st.id) + '.webp" alt="' + st.word + '">' +
+            '<img src="atlas/thumb/' + encId + '.webp" alt="' + st.word + '" onerror="window.__atlasImgFallback&&window.__atlasImgFallback(this,\'thumb\',\'' + encId.replace(/'/g, "\\'") + '\')">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
               '<strong style="font-size:16px;font-family:Georgia,serif;">' + st.word + '</strong>' +
               '<span class="cefr-badge cefr-' + cefr + '">' + cefr + '</span>' +
