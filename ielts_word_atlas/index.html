@@ -1,12 +1,312 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=word_atlas.html">
-  <title>詞光 · Word Atlas Studio</title>
-  <script>window.location.replace("word_atlas.html");</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="詞光">
+  <link rel="manifest" href="manifest.json">
+  <title>詞光 · 一詞一畫，學在語境裡（B1/B2 每日背詞）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/mobile.css?v=3">
 </head>
 <body>
-  <p><a href="word_atlas.html">開啟 詞光 · Word Atlas Studio (word_atlas.html)</a></p>
+
+  <div class="app-shell">
+    <!-- ==================== Top App Bar ==================== -->
+    <header class="m-topbar">
+      <div class="m-brand">
+        <span class="m-compass">✦</span>
+        <span>詞光</span>
+      </div>
+      <div class="m-top-icons">
+        <button class="icon-btn" id="btnSearchTop" title="查單字">🔍</button>
+        <button class="icon-btn" id="btnAmbientTop" title="環境白噪音">🌧</button>
+        <button class="icon-btn" id="btnThemeTop" title="日夜主題切換">☀️</button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: 今日 (Today) ==================== -->
+    <section id="tab-today" class="m-view active">
+      <div class="greeting-row">
+        <div>
+          <div class="date-sub" id="todayDateSub">12月29日 · 星期二</div>
+          <h1 class="greet-title" id="todayGreeting">晚上好</h1>
+        </div>
+        <span class="streak-pill" id="todayStreakPill">🔥 連續 1 天</span>
+      </div>
+
+      <!-- Night-Sky Hero Study Card -->
+      <div class="hero-sky-card">
+        <canvas id="heroStarsCanvas"></canvas>
+        <div class="hero-sky-content">
+          <div class="hero-sky-top">
+            <span class="sky-caption">學會一個詞，天上就多一顆星。</span>
+            <span class="sky-lit-badge" id="skyLitBadge">✦ 已點亮 0 顆星</span>
+          </div>
+
+          <div class="hero-kicker">今日學習</div>
+          <div class="hero-numbers">
+            <div class="hero-big">新詞 <span class="num-accent" id="heroNewNum">25</span></div>
+            <div class="hero-sub-num" id="heroDueSpan">· 複習已清零</div>
+          </div>
+          <div class="hero-estimate" id="heroEstimateTxt">預計 15 分鐘 · 5 詞一組「看圖認詞 → 語境填空」</div>
+
+          <div class="preview-strip">
+            <div class="preview-thumbs" id="heroPreviewThumbs"></div>
+            <span class="preview-more">今日新詞</span>
+          </div>
+
+          <button class="cta-main-pill" id="btnStartDailySession">開始今日學習 →</button>
+        </div>
+      </div>
+
+      <!-- 1-Tap Quick Scope & Daily Quota Pills -->
+      <div class="quick-plan-row">
+        <button class="q-chip" id="chipCurrentScope">🎯 範圍：<strong>B1–B2 高中核心</strong> · 調整</button>
+        <button class="q-chip" id="chipCurrentQuota">📅 每日 <strong>25 詞</strong> (20/25/30)</button>
+      </div>
+
+      <!-- Word of the Day -->
+      <div class="section-card">
+        <div class="sec-header">
+          <span>✦ 今日精選一詞</span>
+          <span>點開看插畫例句</span>
+        </div>
+        <div id="wodContainer"></div>
+      </div>
+
+      <!-- Daily 3-Minute Bite-Size Reading -->
+      <div class="section-card">
+        <div class="sec-header">
+          <span>📖 今日 3 分鐘語境短文</span>
+          <span style="color:var(--gold);">B1–B2 精讀</span>
+        </div>
+        <div style="font-family:var(--serif);font-size:17px;font-weight:700;" id="dailyStoryTitle"></div>
+        <div style="font-size:13px;color:var(--ink-2);margin-top:3px;" id="dailyStoryZh"></div>
+        <button class="m-pill" id="btnGoDailyStory" style="margin-top:11px;color:var(--gold);border-color:rgba(242,196,109,0.35);">開始閱讀（點詞即查）→</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 圖鑑 (Atlas & Star Map) ==================== -->
+    <section id="tab-atlas" class="m-view">
+      <div style="position:relative;">
+        <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none;">🔍</span>
+        <input type="search" id="mAtlasSearchInp" class="m-search" placeholder="搜尋英文單字或中文意思…">
+      </div>
+
+      <div class="h-scroll-pills" id="mAtlasCefrRow" style="margin-top:8px;"></div>
+      <div class="h-scroll-pills" id="mAtlasTopicRow"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px;">
+        <div class="h-scroll-pills">
+          <button class="m-pill active" data-ms="all" style="padding:5px 9px;font-size:12px;">全部</button>
+          <button class="m-pill" data-ms="starred" style="padding:5px 9px;font-size:12px;">⭐收藏</button>
+          <button class="m-pill" data-ms="learned" style="padding:5px 9px;font-size:12px;">已學</button>
+          <button class="m-pill" data-ms="new" style="padding:5px 9px;font-size:12px;">未學</button>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button class="m-pill active" data-mmode="grid" style="padding:5px 9px;font-size:12px;">圖片</button>
+          <button class="m-pill" data-mmode="list" style="padding:5px 9px;font-size:12px;">列表</button>
+          <button class="m-pill" data-mmode="galaxy" style="padding:5px 9px;font-size:12px;">星圖</button>
+        </div>
+      </div>
+
+      <div id="mAtlasCountTxt" style="font-size:12px;color:var(--ink-3);margin-top:6px;"></div>
+      <div id="mAtlasResults"></div>
+      <button id="btnMAtlasMore" class="btn-too-easy" style="width:100%;margin-top:16px;display:none;">載入更多單字</button>
+    </section>
+
+    <!-- ==================== TAB 3: 書房 (Graded Reading) ==================== -->
+    <section id="tab-read" class="m-view">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2 style="font-size:20px;font-weight:800;">語境書房</h2>
+        <button class="m-pill" id="btnToggleStoryZh">📖 顯示段落中譯</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-3);margin-bottom:10px;">點擊文章內任何畫底線單字，即可在底部彈出插畫詞卡與真人級發音。</p>
+      <div class="h-scroll-pills" id="mStorySelector" style="margin-bottom:12px;"></div>
+
+      <article class="section-card" style="margin-top:4px;">
+        <h3 id="mReadTitle" style="font-family:var(--serif);font-size:21px;line-height:1.3;"></h3>
+        <div id="mReadZhTitle" style="font-size:13px;color:var(--gold);margin:4px 0 14px;"></div>
+        <div id="mReadBody" class="story-body"></div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 4: 練習 (Quick Thumb Drills) ==================== -->
+    <section id="tab-practice" class="m-view">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2 style="font-size:20px;font-weight:800;">隨身快練</h2>
+        <span id="mDrillScoreTxt" style="font-size:12.5px;color:var(--gold);font-weight:700;">已答對 0 / 0 題</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;">
+        <button class="m-pill active" data-dmode="cloze" style="padding:7px 4px;font-size:12px;text-align:center;">語境填空</button>
+        <button class="m-pill" data-dmode="visual" style="padding:7px 4px;font-size:12px;text-align:center;">看圖選詞</button>
+        <button class="m-pill" data-dmode="spell" style="padding:7px 4px;font-size:12px;text-align:center;">聽音拼字</button>
+        <button class="m-pill" data-dmode="mistakes" style="padding:7px 4px;font-size:12px;text-align:center;">⭐錯詞本</button>
+      </div>
+
+      <div class="section-card" id="mDrillStage" style="margin-top:4px;"></div>
+    </section>
+
+    <!-- ==================== TAB 5: 我的 (Stats & B1/B2 Settings) ==================== -->
+    <section id="tab-me" class="m-view">
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-val" id="meKpiStreak">1天</div><div class="kpi-lbl">連續學習</div></div>
+        <div class="kpi-box"><div class="kpi-val" id="meKpiLearned">0</div><div class="kpi-lbl">已學單字</div></div>
+        <div class="kpi-box"><div class="kpi-val" id="meKpiMastered">0</div><div class="kpi-lbl">已熟練</div></div>
+        <div class="kpi-box"><div class="kpi-val" id="meKpiAcc">—</div><div class="kpi-lbl">首次正確率</div></div>
+        <div class="kpi-box"><div class="kpi-val" id="meKpiStarred">0</div><div class="kpi-lbl">收藏 / 錯詞</div></div>
+        <div class="kpi-box"><div class="kpi-val" id="meKpiB12" style="font-size:17px;">0/3592</div><div class="kpi-lbl">B1+B2 進度</div></div>
+      </div>
+
+      <!-- 7-Day FSRS Review Forecast -->
+      <div class="section-card">
+        <div class="sec-header"><span>未來 7 天待複習預報 (FSRS)</span></div>
+        <div class="forecast-bars" id="meForecastChart"></div>
+      </div>
+
+      <!-- Activity Heatmap -->
+      <div class="section-card">
+        <div class="sec-header"><span>近期學習足跡</span><span>越亮代表背越多</span></div>
+        <div class="heatmap-grid" id="meHeatmapGrid"></div>
+      </div>
+
+      <!-- Learning Settings (20-30 words/day & B1/B2 Level) -->
+      <div class="section-card">
+        <div class="sec-header"><span>學習設定</span></div>
+
+        <div style="font-weight:700;font-size:15px;">每日新詞數量</div>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:2px;">建議每天 20–30 個新詞，舊詞依記憶曲線自動排入複習。</div>
+        <div class="seg-bar">
+          <button class="seg-btn" data-qseg="15">15</button>
+          <button class="seg-btn" data-qseg="20">20</button>
+          <button class="seg-btn active" data-qseg="25">25</button>
+          <button class="seg-btn" data-qseg="30">30</button>
+        </div>
+        <div class="stepper-row">
+          <button class="step-circle" id="btnQuotaMinus">−</button>
+          <div><strong style="font-size:22px;color:var(--gold);" id="meQuotaVal">25</strong> <span style="font-size:13px;color:var(--ink-2);">個 / 天</span></div>
+          <button class="step-circle" id="btnQuotaPlus">+</button>
+        </div>
+
+        <div style="font-weight:700;font-size:15px;margin-top:18px;">學習起點與難度範圍</div>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:2px;">已預設跳過簡易 A1/A2，直接鎖定適合高二程度的 B1/B2 核心詞彙。</div>
+        <div class="level-grid">
+          <button class="lvl-card active" data-lscope="B1_B2">
+            <div style="font-weight:800;color:var(--gold);">B1 + B2 核心 ⭐</div>
+            <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">高二推薦 · 3,592 詞</div>
+          </button>
+          <button class="lvl-card" data-lscope="B1">
+            <div style="font-weight:800;">B1 穩固進階</div>
+            <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">高頻實用 · 1,465 詞</div>
+          </button>
+          <button class="lvl-card" data-lscope="B2">
+            <div style="font-weight:800;">B2 中高級衝刺</div>
+            <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">學測頂標/雅思 · 2,127 詞</div>
+          </button>
+          <button class="lvl-card" data-lscope="B2_C1">
+            <div style="font-weight:800;">B2 + C1 學術</div>
+            <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">挑戰高階 · 3,735 詞</div>
+          </button>
+        </div>
+
+        <div style="margin-top:18px;display:flex;flex-direction:column;gap:12px;padding-top:14px;border-top:1px solid var(--line);">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;">
+            <span>預設發音口音</span>
+            <select id="meAccentSelect" class="m-pill" style="padding:6px 12px;">
+              <option value="us">🇺🇸 美式發音 US</option>
+              <option value="uk">🇬🇧 英式發音 UK</option>
+            </select>
+          </div>
+          <label style="display:flex;justify-content:space-between;align-items:center;font-size:14px;cursor:pointer;">
+            <span>翻開新詞自動播放發音</span>
+            <input type="checkbox" id="meAutoSpeakChk" checked style="width:18px;height:18px;">
+          </label>
+          <label style="display:flex;justify-content:space-between;align-items:center;font-size:14px;cursor:pointer;">
+            <span>填空測驗直接顯示中文句意</span>
+            <input type="checkbox" id="meShowClozeZhChk" checked style="width:18px;height:18px;">
+          </label>
+        </div>
+      </div>
+
+      <!-- Local Backup & Desktop Studio Link -->
+      <div class="section-card">
+        <div class="sec-header"><span>進度備份與版本切換</span><span>免註冊 · 資料存於手機本機</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="m-pill" id="btnMeExport" style="flex:1;padding:10px;">💾 匯出備份檔</button>
+          <label class="m-pill" style="flex:1;padding:10px;text-align:center;cursor:pointer;">
+            📂 還原備份
+            <input type="file" id="inpMeImport" accept=".json" style="display:none;">
+          </label>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--ink-3);line-height:1.55;">
+          📱 <strong>手機小技巧</strong>：在 Safari 點「分享 → 加入主畫面」或 Chrome 點「加到主畫面」，即可像原生 App 一樣全螢幕開啟。<br>
+          🖥 需要大螢幕閱讀分析與 Anki 匯出？<a href="word_atlas.html" style="color:var(--gold);margin-left:4px;">開啟電腦六模組完整工作坊 ↗</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== Fixed Bottom 5-Tab Bar ==================== -->
+  <nav class="bottom-tabbar" aria-label="底部導覽列">
+    <button class="b-tab active" data-tab="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>
+      <span>今日</span>
+    </button>
+    <button class="b-tab" data-tab="atlas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>圖鑑</span>
+    </button>
+    <button class="b-tab" data-tab="read">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>書房</span>
+    </button>
+    <button class="b-tab" data-tab="practice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+      <span>練習</span>
+    </button>
+    <button class="b-tab" data-tab="me">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <!-- ==================== Full-Screen Study Session Overlay ==================== -->
+  <div id="learnOverlay" class="learn-overlay" role="dialog" aria-modal="true">
+    <div class="learn-inner">
+      <header class="learn-header">
+        <button class="icon-btn" id="btnCloseLearn" title="暫停並保存進度">✕</button>
+        <div class="learn-prog-track"><div class="learn-prog-fill" id="learnProgBar" style="width:2%"></div></div>
+        <span class="learn-step-txt" id="learnStepCounter">1/50</span>
+        <button class="icon-btn" id="btnStarLearn" title="收藏單字">☆</button>
+        <button class="icon-btn" id="btnAmbientLearn" title="環境白噪音">🌧</button>
+      </header>
+
+      <div id="learnScrollBody" class="learn-scroll"></div>
+      <footer id="learnFooterBar" class="learn-footer"></footer>
+    </div>
+  </div>
+
+  <!-- ==================== Bottom Sheet Word Lookup Drawer ==================== -->
+  <div id="wordSheetBackdrop" class="sheet-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div id="wordSheetBody"></div>
+    </div>
+  </div>
+
+  <div id="mToast" class="m-toast"></div>
+
+  <script src="atlas/index-tw.js"></script>
+  <script src="js/fsrs.js?v=3"></script>
+  <script src="js/galaxy.js?v=3"></script>
+  <script src="js/reading_passages.js?v=3"></script>
+  <script src="js/mobile.js?v=3"></script>
 </body>
 </html>

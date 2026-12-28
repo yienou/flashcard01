@@ -1,0 +1,18 @@
+{
+  "name": "詞光 · B1/B2 每日圖鑑背詞",
+  "short_name": "詞光",
+  "description": "一詞一畫，學在語境裡 — 高中 B1/B2 每日 20–30 詞插畫記憶與 FSRS 複習",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230d1326'/%3E%3Ccircle cx='96' cy='96' r='62' fill='none' stroke='%23f2c46d' stroke-width='5' opacity='0.85'/%3E%3Cpath d='M96 46 L108 84 L146 96 L108 108 L96 146 L84 108 L46 96 L84 84 Z' fill='%23f2c46d'/%3E%3Ccircle cx='96' cy='96' r='10' fill='%230d1326'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

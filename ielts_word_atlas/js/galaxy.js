@@ -263,24 +263,27 @@
       }
 
       // Floating 19 IELTS Topic Constellation Labels
-      ctx.font = "600 12px Inter, 'Microsoft JhengHei', sans-serif";
+      const narrow = w < 460;
+      ctx.font = (narrow ? "600 10.5px " : "600 12px ") + "Inter, 'Microsoft JhengHei', sans-serif";
       ctx.textAlign = "center";
       for (let t = 0; t < this.topicCenters.length; t++) {
         if (this.filterTopic >= 0 && this.filterTopic !== t) continue;
         const tc = this.topicCenters[t];
         const p = this._project(tc.x, tc.y, tc.z, cosY, sinY, cosP, sinP, cx, cy, scale);
         if (!p) continue;
-        ctx.fillStyle = "rgba(10, 14, 28, 0.72)";
+        if (narrow && this.filterTopic < 0 && p.depth > 2.48 && this.zoom < 1.35) continue;
+        ctx.fillStyle = "rgba(10, 14, 28, 0.74)";
         const text = tc.label;
-        const tw = ctx.measureText(text).width + 14;
+        const tw = ctx.measureText(text).width + (narrow ? 10 : 14);
+        const bh = narrow ? 18 : 22;
         ctx.beginPath();
-        ctx.roundRect(p.sx - tw / 2, p.sy - 11, tw, 22, 11);
+        ctx.roundRect(p.sx - tw / 2, p.sy - bh / 2, tw, bh, bh / 2);
         ctx.fill();
         ctx.strokeStyle = tc.color;
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.fillStyle = tc.color;
-        ctx.fillText(text, p.sx, p.sy + 4);
+        ctx.fillText(text, p.sx, p.sy + (narrow ? 3.5 : 4));
       }
     }
 
